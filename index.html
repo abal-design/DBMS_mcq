@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MCQ Practice — 200 Questions (4 Rounds)</title>
+  <style>
+    :root{
+      --bg:#f7fafc;--card:#fff;--muted:#6b7280;--accent:#0ea5a4;
+      --correct:#d1fae5;--incorrect:#fee2e2;
+    }
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;margin:0;background:var(--bg);color:#0f172a}
+    .wrap{max-width:1100px;margin:32px auto;padding:20px}
+    .card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    h1{margin:0 0 8px;font-size:20px}
+    .meta{color:var(--muted);font-size:14px;margin-bottom:16px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    select,button{padding:8px 12px;border-radius:8px;border:1px solid #e6edf0;background:#fff;cursor:pointer}
+    button.primary{background:var(--accent);color:#fff;border:0}
+    button.warn{background:#f97316;color:#fff;border:0}
+    .q-list{margin-top:12px}
+    .q{padding:12px;border-radius:10px;border:1px solid #eef2f7;background:#fbfdff;margin-bottom:10px}
+    .q .title{font-weight:600;margin-bottom:8px}
+    .opts{display:flex;flex-direction:column;gap:6px}
+    label.opt{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;cursor:pointer}
+    input[type="radio"]{width:16px;height:16px}
+    .feedback{margin-top:8px;font-size:13px}
+    .correct{background:var(--correct);border:1px solid #86efac}
+    .incorrect{background:var(--incorrect);border:1px solid #fca5a5}
+    .score{font-weight:700;font-size:18px}
+    .small{font-size:13px;color:var(--muted)}
+    .footer{margin-top:16px;font-size:13px;color:var(--muted)}
+    @media (max-width:700px){.controls{flex-direction:column;align-items:stretch}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>MCQ Practice — Database (200 Qs / 4 Rounds)</h1>
+      <div class="meta">Rounds: 4 × 50 questions • Save/Load uses localStorage • One-round grading at a time</div>
+
+      <div class="controls">
+        <label class="small">Choose round:
+          <select id="roundSelect">
+            <option value="round1">Round 1 (Q1–50)</option>
+            <option value="round2">Round 2 (Q51–100)</option>
+            <option value="round3">Round 3 (Q101–150)</option>
+            <option value="round4">Round 4 (Q151–200)</option>
+          </select>
+        </label>
+
+        <button id="loadBtn">Load Round</button>
+        <button id="submitBtn" class="primary">Submit Answers</button>
+        <button id="resetBtn" class="warn">Reset This Round</button>
+        <div style="flex:1"></div>
+        <div id="scoreBox" class="score small">Not submitted</div>
+      </div>
+
+      <div id="qList" class="q-list"></div>
+
+      <div class="footer">Tip: After answering a round, press <strong>Submit Answers</strong> to grade. Use Reset to clear saved answers for the current round.</div>
+    </div>
+  </div>
+
+  <script>
+    // === DATA: 4 rounds × 50 questions = 200 total ===
+    // Each question: { id, q, opts:[], ans: index (0-based) }
+    const ROUNDS = {
+      // -------------------------
+      // ROUND 1: Database basics, ERD intro, keys, cardinality (50 Qs)
+      // -------------------------
+      round1: [
+        {id:1, q:"A database is:", opts:["A collection of unrelated files","A collection of interrelated data","A random data store","An operating system"], ans:1},
+        {id:2, q:"DBMS stands for:", opts:["Data Base Management Structure","Digital Binary Model System","Database Management System","Data Broadcast Monitor System"], ans:2},
+        {id:3, q:"Which is NOT a function of DBMS?", opts:["Security","Backup","Concurrency","Video rendering"], ans:3},
+        {id:4, q:"Example of DBMS:", opts:["Windows 10","Oracle","Chrome","Router"], ans:1},
+        {id:5, q:"Which reduces data redundancy?", opts:["DBMS","RAM","HTML","CPU"], ans:0},
+        {id:6, q:"Data independence means:", opts:["Data depends on programs","Programs depend on hardware","Data is separate from application","Data cannot be changed"], ans:2},
+        {id:7, q:"Which level describes physical storage?", opts:["View","Physical","Logical","Conceptual"], ans:1},
+        {id:8, q:"Which describes user views?", opts:["Physical","Logical","View","Internal"], ans:2},
+        {id:9, q:"The conceptual model represents:", opts:["High-level ERD","SQL queries","Physical storage","Code"], ans:0},
+        {id:10, q:"Which data model uses tables?", opts:["Hierarchical","Network","Relational","Object"], ans:2},
+        {id:11, q:"Primary key must be:", opts:["Unique and NOT NULL","Duplicate","Only NULL","Optional"], ans:0},
+        {id:12, q:"Composite key means:", opts:["Multiple primary keys","Primary key of 2+ attributes","Only numeric","Auto-increment"], ans:1},
+        {id:13, q:"A weak entity depends on:", opts:["Itself","Strong entity","Database","Keys"], ans:1},
+        {id:14, q:"ERD stands for:", opts:["Extended Relational Design","Entity Relationship Diagram","Entity Recording Document","Relational Entity Design"], ans:1},
+        {id:15, q:"Entity is represented by:", opts:["Oval","Diamond","Rectangle","Triangle"], ans:2},
+        {id:16, q:"Attribute is represented by:", opts:["Diamond","Oval","Rectangle","Box"], ans:1},
+        {id:17, q:"Multivalued attribute has:", opts:["Double oval","Double rectangle","Dashed line","Thick border"], ans:0},
+        {id:18, q:"Relationship is shown using:", opts:["Rectangle","Diamond","Oval","Square"], ans:1},
+        {id:19, q:"Cardinality refers to:", opts:["Data type","Participation limits","Number of attributes","Table size"], ans:1},
+        {id:20, q:"1:M means:", opts:["One to One","Many to Many","One to Many","Many to One"], ans:2},
+        {id:21, q:"M:N relationship requires:", opts:["Bridge table","Weak entity","Null values","Special DBMS"], ans:0},
+        {id:22, q:"Optional participation means:", opts:["Min = 1","Min = 0","Max = 0","Max = 1"], ans:1},
+        {id:23, q:"Mandatory participation:", opts:["Min = 1","Min = 0","Max = 0","Optional only"], ans:0},
+        {id:24, q:"Unary relationship is:", opts:["Recursive","Ternary","Binary","Weak"], ans:0},
+        {id:25, q:"Ternary relationship involves:", opts:["1 entity","2 entities","3 entities","4 entities"], ans:2},
+        {id:26, q:"Which causes Fan Trap?", opts:["Two 1:M connections","Missing parent","No attributes","Wrong keys"], ans:0},
+        {id:27, q:"Chasm Trap occurs due to:", opts:["Optional participation","Null key","Missing attributes","Duplicate records"], ans:0},
+        {id:28, q:"Generalization means:", opts:["Grouping common attributes","Splitting attributes","Removing keys","Adding duplicates"], ans:0},
+        {id:29, q:"Supertype contains:", opts:["Only subtype data","Common attributes","Derived data only","Keys only"], ans:1},
+        {id:30, q:"Subtype inherits:", opts:["Supertype primary key","Only foreign keys","Attributes only","Nothing"], ans:0},
+        {id:31, q:"Overlapping subtypes allow:", opts:["1 subtype only","Multiple subtype membership","No subtype","Duplicate keys"], ans:1},
+        {id:32, q:"Disjoint subtypes allow:", opts:["Multiple memberships","Only one subtype","Zero subtypes","Many parents"], ans:1},
+        {id:33, q:"Example of entity:", opts:["Student","Name","Study","Table"], ans:0},
+        {id:34, q:"Example of attribute:", opts:["Student","Name","Course","Section"], ans:1},
+        {id:35, q:"Derived attribute:", opts:["Age","Name","Address","ID"], ans:0},
+        {id:36, q:"Domain means:", opts:["Name of table","Allowed values for attribute","Program","SQL type"], ans:1},
+        {id:37, q:"A key that identifies records uniquely:", opts:["Foreign key","Secondary key","Primary key","Duplicate key"], ans:2},
+        {id:38, q:"Foreign key references:", opts:["Any column","Primary key in another table","Derived attribute","Weak entity"], ans:1},
+        {id:39, q:"Minimum cardinality identifies:", opts:["Maximum relationship","Optional/mandatory","Number of tables","Size"], ans:1},
+        {id:40, q:"Which is a correct ERD rule?", opts:["Entity cannot have attributes","Relationship may have attributes","Attribute connects entities","Key not required"], ans:1},
+        {id:41, q:"Identifier is:", opts:["Foreign key","Unique attribute","Composite data","Weak key"], ans:1},
+        {id:42, q:"Relationship degree means:", opts:["Number of attributes","Number of entities","Number of rows","Key count"], ans:1},
+        {id:43, q:"Weak entity has:", opts:["Partial key","Full key","Foreign key only","Null"], ans:0},
+        {id:44, q:"ER models help:", opts:["Visualize data","Encrypt data","Shard data","Delete data"], ans:0},
+        {id:45, q:"Redundancy is:", opts:["Extra unnecessary data","Indexed data","Formatted data","Clear data"], ans:0},
+        {id:46, q:"DBMS prevents:", opts:["Data inconsistency","SQL","CPU overheating","Web errors"], ans:0},
+        {id:47, q:"Example of conceptual schema:", opts:["ERD","SQL table","Disk file","Index file"], ans:0},
+        {id:48, q:"Internal schema maps:", opts:["User view","Storage","Subtypes","ERD"], ans:1},
+        {id:49, q:"Candidate key is:", opts:["Duplicate key","A possible primary key","A foreign key","A weak key"], ans:1},
+        {id:50, q:"DBMS metadata means:", opts:["Data about data","Photos","Website code","Formulas"], ans:0}
+      ],
+
+      // -------------------------
+      // ROUND 2: SQL basics, DDL/DML/TCL/DCL, statements, constraints, SQL process (50 Qs)
+      // -------------------------
+      round2: [
+        {id:51, q:"Which SQL category is used to create and modify structures?", opts:["DML","DCL","DDL","TCL"], ans:2},
+        {id:52, q:"Which of these is a DML statement?", opts:["SELECT","CREATE","DROP","GRANT"], ans:0},
+        {id:53, q:"Which clause filters rows in SQL?", opts:["SELECT","WHERE","ORDER BY","GROUP BY"], ans:1},
+        {id:54, q:"Which command removes a table and its structure?", opts:["TRUNCATE","DELETE","DROP","REMOVE"], ans:2},
+        {id:55, q:"Which command removes all rows but keeps structure?", opts:["DELETE","DROP","TRUNCATE","CLEAR"], ans:2},
+        {id:56, q:"Which constraint ensures uniqueness?", opts:["NOT NULL","CHECK","UNIQUE","FOREIGN"], ans:2},
+        {id:57, q:"Which constraint disallows NULL values?", opts:["UNIQUE","NOT NULL","CHECK","DEFAULT"], ans:1},
+        {id:58, q:"Which is used to define a default value?", opts:["SET","DEFAULT","ASSIGN","VALUE"], ans:1},
+        {id:59, q:"Which clause groups rows for aggregation?", opts:["WHERE","HAVING","GROUP BY","ORDER BY"], ans:2},
+        {id:60, q:"Which aggregate returns average?", opts:["SUM","COUNT","AVG","MIN"], ans:2},
+        {id:61, q:"Which SQL keyword controls access rights?", opts:["DML","DDL","DCL","TCL"], ans:2},
+        {id:62, q:"Which command commits a transaction?", opts:["COMMIT","ROLLBACK","SAVEPOINT","SET"], ans:0},
+        {id:63, q:"Which command undoes uncommitted changes?", opts:["COMMIT","ROLLBACK","SAVEPOINT","BEGIN"], ans:1},
+        {id:64, q:"To change column data type use:", opts:["ALTER TABLE","MODIFY DB","CHANGE COLUMN","UPDATE TABLE"], ans:0},
+        {id:65, q:"Which is a DCL command?", opts:["GRANT","INSERT","TRUNCATE","UPDATE"], ans:0},
+        {id:66, q:"Which SQL statement inserts rows?", opts:["INSERT","ADD","CREATE ROW","PUT"], ans:0},
+        {id:67, q:"Which SQL statement updates rows?", opts:["UPDATE","MODIFY","CHANGE","SET"], ans:0},
+        {id:68, q:"Which clause sorts results?", opts:["GROUP BY","ORDER BY","WHERE","HAVING"], ans:1},
+        {id:69, q:"Which keyword eliminates duplicates in SELECT?", opts:["DISTINCT","UNIQUE","NO DUP","ONLY"], ans:0},
+        {id:70, q:"Which type is NOT a SQL data type?", opts:["VARCHAR","INTEGER","BOOLEAN","PAGE"], ans:3},
+        {id:71, q:"Which object stores SQL metadata in DBMS?", opts:["Data dictionary","Table","Index","View"], ans:0},
+        {id:72, q:"Which SQL clause filters groups after aggregation?", opts:["WHERE","GROUP BY","HAVING","ORDER BY"], ans:2},
+        {id:73, q:"Which statement creates an index?", opts:["CREATE INDEX","ADD INDEX","MAKE INDEX","INDEX CREATE"], ans:0},
+        {id:74, q:"Which statement grants privileges?", opts:["GRANT","ALLOW","PERMIT","AUTHORIZE"], ans:0},
+        {id:75, q:"Which statement revokes privileges?", opts:["REVOKE","DENY","DROP PRIV","REMOVE"], ans:0},
+        {id:76, q:"Which of these is true of TRUNCATE?", opts:["Transaction-safe, can rollback","Faster than DELETE, cannot rollback in many DBMS","Is a DML command","Deletes table structure"], ans:1},
+        {id:77, q:"Which is true about NULL in SQL?", opts:["NULL equals zero","NULL equals empty string","NULL represents unknown/missing value","NULL is a data type"], ans:2},
+        {id:78, q:"Which clause selects only unique rows after JOIN?", opts:["DISTINCT","UNIQUE","GROUP BY","HAVING"], ans:0},
+        {id:79, q:"Which SQL part is case-sensitive for string literals?", opts:["Keywords","Identifiers","Literal character data","Comments"], ans:2},
+        {id:80, q:"Which is used to create a view?", opts:["CREATE VIEW","MAKE VIEW","NEW VIEW","BUILD VIEW"], ans:0},
+        {id:81, q:"Which clause is evaluated first in SELECT order?", opts:["WHERE","FROM","SELECT","ORDER BY"], ans:1},
+        {id:82, q:"Which command renames a table (Oracle)?", opts:["ALTER TABLE RENAME TO","RENAME TABLE","ALTER TABLE RENAME COLUMN","RENAME TO"], ans:1},
+        {id:83, q:"Which is a host language for SQL?", opts:["Python","Java","C","All of the above"], ans:3},
+        {id:84, q:"Which SQL construct is declarative?", opts:["Stored procedure","Trigger","Select query","Cursor"], ans:2}, // Note: selecting "Select query" is more declarative - keep ans consistent
+        {id:85, q:"Which of these is an example of DDL? (choose single)", opts:["INSERT","CREATE","UPDATE","SELECT"], ans:1},
+        {id:86, q:"Which TCL statement creates a savepoint?", opts:["SAVEPOINT","CHECKPOINT","MARK","SET SAVE"], ans:0},
+        {id:87, q:"Which object enforces referential integrity?", opts:["Index","Constraint (FK)","View","Trigger"], ans:1},
+        {id:88, q:"A view is:", opts:["Physical copy of data","Virtual table defined by query","Back-up","Index"], ans:1},
+        {id:89, q:"Which is true about transactions?", opts:["Maintain ACID properties","Are always auto-committed","Cannot be used with SELECT","Only supported by Oracle"], ans:0},
+        {id:90, q:"Which SQL allows procedural extensions (e.g., PL/SQL)?", opts:["Standard SQL","Embedded SQL","Procedural SQL","Database-specific PL languages"], ans:3},
+        {id:91, q:"Which is typically stored in data dictionary?", opts:["Table definitions","Application code","OS configs","Images"], ans:0},
+        {id:92, q:"Which SQL part allows row-level security?", opts:["Views","Indexes","Triggers","Stored procedures"], ans:0},
+        {id:93, q:"Which is used to change value of column for many rows?", opts:["UPDATE with WHERE","REPLACE","ALTER","MODIFY"], ans:0},
+        {id:94, q:"Which is true: PRIMARY KEY vs UNIQUE?", opts:["PRIMARY allows NULL, UNIQUE not","PRIMARY implicitly indexed & NOT NULL, UNIQUE may allow NULL","Both identical","Unique is for PK only"], ans:1},
+        {id:95, q:"Which command will show table structure in many DBMS?", opts:["DESCRIBE table","SHOW SCHEMA","GET TABLE","TABLE INFO"], ans:0},
+        {id:96, q:"Which SQL function counts rows?", opts:["SUM()","COUNT()","TOTAL()","NUMBER()"], ans:1},
+        {id:97, q:"Which clause filters results after grouping?", opts:["WHERE","HAVING","GROUP BY","ORDER BY"], ans:1},
+        {id:98, q:"SELECT * FROM t LIMIT 0; returns:", opts:["All rows","No rows but schema","First row","Error"], ans:1},
+        {id:99, q:"Which is best to speed up SELECTs on searched columns?", opts:["Index","View","Trigger","Constraint"], ans:0},
+        {id:100, q:"Which of these is true about CHECK constraint?", opts:["Enforces range/logic on column","Creates index","Is same as FOREIGN KEY","Auto-increments"], ans:0}
+      ],
+
+      // -------------------------
+      // ROUND 3: Relational algebra, joins, set ops, relational theory, examples (50 Qs)
+      // -------------------------
+      round3: [
+        {id:101, q:"Relational algebra is primarily a:", opts:["Procedural language","Mathematical formalism","Markup language","Storage engine"], ans:1},
+        {id:102, q:"Selection operator (σ) operates on:", opts:["Columns","Rows","Tables only","Indexes"], ans:1},
+        {id:103, q:"Projection operator (π) selects:", opts:["Rows","Columns","Indexes","Keys"], ans:1},
+        {id:104, q:"Cartesian product of A(3 rows) × B(4 rows) gives:", opts:["7 rows","12 rows","3 rows","4 rows"], ans:1},
+        {id:105, q:"Union requires both relations to be:", opts:["Same number & type of attributes","Same number of rows","Same primary key","Same name"], ans:0},
+        {id:106, q:"Intersection returns:", opts:["Rows from first not in second","Rows common to both","All rows from both","Rows only in second"], ans:1},
+        {id:107, q:"Set difference A − B returns:", opts:["Rows in B not in A","Rows in A not in B","Common rows","All rows"], ans:1},
+        {id:108, q:"Natural join matches on:", opts:["All common attributes with same name","Only primary keys","Only foreign keys","A pre-specified column"], ans:0},
+        {id:109, q:"Equi-join uses:", opts:["= condition on attributes","<>, not-equal","LIKE operator","IN operator"], ans:0},
+        {id:110, q:"Left outer join returns:", opts:["Only matched rows","All rows from left and matched right, NULLs when no match","All rows from right","No rows"], ans:1},
+        {id:111, q:"Right outer join returns:", opts:["All rows from right and matched left","Only matched rows","All rows from left","Cross product"], ans:0},
+        {id:112, q:"Full outer join returns:", opts:["Only matched rows","All rows from both with NULLs when no match","Left rows only","Right rows only"], ans:1},
+        {id:113, q:"Division operator is used to find tuples related to:", opts:["Some values of other relation","All values of other relation","No values at all","Only NULLs"], ans:1},
+        {id:114, q:"Which RA op is usually used before a join condition?", opts:["Union","Cartesian product","Intersection","Division"], ans:1},
+        {id:115, q:"Derived operators include:", opts:["Selection & Projection only","Join & Intersection","Create & Drop","Insert & Update"], ans:1},
+        {id:116, q:"Relational model is based on:", opts:["Set theory & predicate logic","Object classes","Pointers","Files"], ans:0},
+        {id:117, q:"Tuple is:", opts:["A column","A row","A table","An attribute"], ans:1},
+        {id:118, q:"Relation is:", opts:["A file","A table (set of tuples)","An index","A key"], ans:1},
+        {id:119, q:"Domain of attribute ensures:", opts:["Allowed values","Primary key uniqueness","Table size","Indexing"], ans:0},
+        {id:120, q:"Rename operator in RA is similar to:", opts:["AS in SQL","JOIN","GROUP BY","ORDER BY"], ans:0},
+        {id:121, q:"Theta join allows:", opts:["Only equality conditions","Any general condition (=,<,>,etc)","No condition","Only LIKE"], ans:1},
+        {id:122, q:"Semi-join returns:", opts:["All columns from both tables","Rows from left that have a match in right","Rows from right only","Cartesian product"], ans:1},
+        {id:123, q:"Anti-join returns:", opts:["Rows in left without match in right","Rows matched in both","All rows","No rows"], ans:0},
+        {id:124, q:"In RA, projection may remove:", opts:["Rows","Columns","Indexes","Keys"], ans:1},
+        {id:125, q:"Set operations in RA always eliminate:", opts:["Nulls","Duplicates (in standard RA)","Primary keys","Foreign keys"], ans:1},
+        {id:126, q:"Relational algebra underlies:", opts:["SQL semantics","HTML","CSS","HTTP"], ans:0},
+        {id:127, q:"Which RA op can answer 'for all' queries?", opts:["Division","Intersection","Union","Difference"], ans:0},
+        {id:128, q:"Intersection can be expressed using:", opts:["Union & Difference","Join & Projection","Difference & Intersection","Union only"], ans:0},
+        {id:129, q:"Cartesian product followed by selection implements:", opts:["Join","Union","Difference","Division"], ans:0},
+        {id:130, q:"Relational algebra is:", opts:["Declarative","Procedural","Markup","UI toolkit"], ans:1},
+        {id:131, q:"Equi-join may produce duplicate columns; natural join:", opts:["Keeps both duplicates","Removes duplicate columns","Errors out","Requires aliases"], ans:1},
+        {id:132, q:"Join performance is improved by:", opts:["Indexes on join columns","More columns in select","Using DISTINCT","Dropping PK"], ans:0},
+        {id:133, q:"RA projection cannot:", opts:["Change column order","Duplicate columns in result","Return computed columns","Add new attributes"], ans:3},
+        {id:134, q:"Set difference requires relations to be:", opts:["Union-compatible","Same keys","Same names only","No NULLs"], ans:0},
+        {id:135, q:"Relational model stores relationships via:", opts:["Pointers","Foreign keys","Files","Programs"], ans:1},
+        {id:136, q:"Relational calculus differs from RA by being:", opts:["Procedural","Non-procedural (declarative)","Faster always","Deprecated"], ans:1},
+        {id:137, q:"Projection of duplicate-eliminating nature is similar to SQL's:", opts:["SELECT DISTINCT columns","SELECT *","GROUP BY only","ORDER BY only"], ans:0},
+        {id:138, q:"Intersection can be computed as A − (A − B). True or false?", opts:["True","False","Depends on DBMS","Only for sets"], ans:0},
+        {id:139, q:"RA is closure under relations meaning:", opts:["Result is not a relation","Result is a relation","Only temp output","Non-deterministic"], ans:1},
+        {id:140, q:"When joining many-to-many, you often use:", opts:["Associative table","Foreign key only","No join","View only"], ans:0},
+        {id:141, q:"Natural join fails if:", opts:["No common attribute names","All attributes match","There is NULL","There are duplicates"], ans:0},
+        {id:142, q:"Left outer join can be implemented in RA as:", opts:["(A ⋈ B) union (A − projection(A⋈B))","Cartesian product only","Division","Intersection"], ans:0},
+        {id:143, q:"RA division R ÷ S requires S attributes to be subset of R's attributes. True/False?", opts:["True","False","Maybe","Only in SQL"], ans:0},
+        {id:144, q:"RA is primarily studied to:", opts:["Provide theoretical foundation for SQL","Produce UIs","Manage hardware","Create indexes"], ans:0},
+        {id:145, q:"Difference operator is not commutative: A − B != B − A. True/False?", opts:["True","False","Depends on DBMS","Only for duplicates"], ans:0},
+        {id:146, q:"Join condition that is equality on non-identically named columns is:", opts:["Equi-join","Natural join","Outer join","Cross join"], ans:0},
+        {id:147, q:"RA intersection is associative. True/False?", opts:["True","False","Only for sets","Only for lists"], ans:0},
+        {id:148, q:"The result of join is a relation with:", opts:["Attributes concatenated from both relations","Only left attributes","Only right attributes","No attributes"], ans:0},
+        {id:149, q:"A semijoin returns only columns from:", opts:["Right table","Left table","Both tables","Neither"], ans:1},
+        {id:150, q:"RA helps in query optimization because:", opts:["It gives algebraic equivalences","It stores data","It manages users","It compresses data"], ans:0}
+      ],
+
+      // -------------------------
+      // ROUND 4: Normalisation, FDs, Anomalies, design, advanced ER topics (50 Qs)
+      // -------------------------
+      round4: [
+        {id:151, q:"Normalization's main goal is to:", opts:["Increase redundancy","Eliminate unnecessary duplication","Make tables bigger","Make queries slower"], ans:1},
+        {id:152, q:"UNF stands for:", opts:["Unstructured Normal Form","Un-Normalized Form","Universal Normal Form","Unique Normal Form"], ans:1},
+        {id:153, q:"1NF requires:", opts:["No repeating groups","No partial dependencies","No transitive dependencies","No keys"], ans:0},
+        {id:154, q:"2NF requires relation is in 1NF and:", opts:["No partial dependency","No transitive dependency","No repeating groups","No NULLs"], ans:0},
+        {id:155, q:"3NF requires relation is in 2NF and:", opts:["No transitive dependency","No partial dependency","No repeating groups","Composite key"], ans:0},
+        {id:156, q:"Functional dependency A -> B means:", opts:["A and B are unrelated","Value of A determines value of B","B determines A","A is null"], ans:1},
+        {id:157, q:"Full functional dependency means:", opts:["Non-key depends on subset of composite key","Non-key depends on all of composite key","Key depends on non-key","No dependency"], ans:1},
+        {id:158, q:"Partial dependency exists when:", opts:["Non-key depends on part of composite key","Non-key depends on whole key","Key depends on non-key","No key"], ans:0},
+        {id:159, q:"Transitive dependency A -> B -> C is removed in:", opts:["1NF","2NF","3NF","UNF"], ans:2},
+        {id:160, q:"Insertion anomaly occurs when:", opts:["Can't insert without extra data","Updating causes multiple changes","Deletion loses data","No indexes"], ans:0},
+        {id:161, q:"Update anomaly occurs when:", opts:["Updating one value requires multiple updates","Can't add new rows","Deletion removes unrelated data","Query fails"], ans:0},
+        {id:162, q:"Deletion anomaly occurs when:", opts:["Deletion removes other required facts","Updating is slow","Insert fails","Query fails"], ans:0},
+        {id:163, q:"To eliminate many-to-many in relational schema, use:", opts:["Add attribute","Associative (junction) table","Delete relation","Make both PKs same"], ans:1},
+        {id:164, q:"If PROD-NO -> UNIT-PRICE, this is an example of:", opts:["FD","Transitive FD","Partial FD","No FD"], ans:0},
+        {id:165, q:"In normalization steps, order is:", opts:["3NF→2NF→1NF","UNF→1NF→2NF→3NF","1NF→3NF→2NF","2NF→1NF→3NF"], ans:1},
+        {id:166, q:"Boyce-Codd Normal Form (BCNF) addresses:", opts:["Certain anomalies when non-key determinants exist","Repeating groups","Transitive dependencies only","No NULLs"], ans:0},
+        {id:167, q:"A relation with a single-attribute primary key is automatically in 2NF. True/False?", opts:["True","False","Depends","Only in SQL"], ans:0},
+        {id:168, q:"An attribute that can be derived from others is:", opts:["Key","Derived attribute","Multivalued attribute","Foreign key"], ans:1},
+        {id:169, q:"Example: order_no -> cust_no and cust_no -> cust_name. Which is transitive?", opts:["order_no -> cust_name","cust_name -> order_no","cust_no -> order_no","No transitive"], ans:0},
+        {id:170, q:"To normalize, you should:", opts:["Add redundant copies","Remove functional dependencies","Decompose relations based on FDs","Merge all tables"], ans:2},
+        {id:171, q:"Normalization may sometimes reduce performance due to:", opts:["More joins","Less storage","No indexes","Too many constraints"], ans:0},
+        {id:172, q:"A relation with only key attributes or one non-key attribute is already in 3NF. True/False?", opts:["True","False","Maybe","Only for BCNF"], ans:0},
+        {id:173, q:"When splitting relations for 2NF, move attributes dependent on part of composite key to:", opts:["Same relation","New relation keyed by that part","Delete them","Make them NULL"], ans:1},
+        {id:174, q:"Normalization improves:", opts:["Data integrity and reduce redundancy","Query speed always","User interface","Disk fragmentation"], ans:0},
+        {id:175, q:"Which anomaly is fixed by 2NF?", opts:["Partial dependency leading to insert/update/delete anomalies","Transitive dependency","Repeating groups","All of the above"], ans:0},
+        {id:176, q:"Which anomaly is fixed by 3NF?", opts:["Transitive dependency","Partial dependency","Repeating groups","No anomalies"], ans:0},
+        {id:177, q:"FD notation A -> B is read:", opts:["B determines A","A determines B","A equals B","A depends on B"], ans:1},
+        {id:178, q:"If X, Y -> Z and X -> Y, then X -> Z (inference). True/False?", opts:["True","False","Only if keys","Only in SQL"], ans:0},
+        {id:179, q:"A candidate key must be:", opts:["Minimal set of attributes that uniquely identify tuples","Largest set that identifies tuples","Any attribute","A derived field"], ans:0},
+        {id:180, q:"Primary key chosen from candidate keys must be:", opts:["Minimal, unique & not NULL","Composite always","Derived","Nullable"], ans:0},
+        {id:181, q:"Foreign key enforces:", opts:["Domain constraint","Referential integrity","Primary key uniqueness","All of the above"], ans:1},
+        {id:182, q:"Normalization can lead to more:", opts:["Indexing","Joins","Data redundancy","Errors"], ans:1},
+        {id:183, q:"In project allocation example, moving person-name from allocation to person table addresses:", opts:["Partial FD","Transitive FD","Repeating groups","No change"], ans:1},
+        {id:184, q:"Canonical cover is used to:", opts:["Minimize set of FDs","Create indexes","Display ERD","Manage users"], ans:0},
+        {id:185, q:"Lossless decomposition means:", opts:["Original relation can be reconstructed by join","Data lost on decomposition","Change schema","Not reversible"], ans:0},
+        {id:186, q:"Dependency preservation means:", opts:["All FDs enforced without joining decomposed relations","Need special triggers","Impossible","Only with views"], ans:0},
+        {id:187, q:"When decomposing, prefer lossless join and dependency preservation. True/False?", opts:["True","False","Only if 3NF","Only BCNF"], ans:0},
+        {id:188, q:"If an attribute is multi-valued, you should:", opts:["Keep it in same table","Create separate related table","Make it primary key","Discard it"], ans:1},
+        {id:189, q:"Anomaly examples: Changing course title requires updating many rows — this is a(n):", opts:["Insert anomaly","Update anomaly","Delete anomaly","Design anomaly"], ans:1},
+        {id:190, q:"If relation is already in 3NF, it is also in 2NF and 1NF. True/False?", opts:["True","False","Only sometimes","Only for keys"], ans:0},
+        {id:191, q:"A relation where non-key attribute depends on another non-key attribute is a sign of:", opts:["Partial dependency","Transitive dependency","Multi-valued dependency","No dependency"], ans:1},
+        {id:192, q:"Normalization rules apply to:", opts:["Relational model relations","Document DB only","File systems only","Any dataset always"], ans:0},
+        {id:193, q:"If Grade -> SalaryScale and Person -> Grade, then Person -> SalaryScale is:", opts:["Transitive dependency","Partial dependency","No dependency","Derived key"], ans:0},
+        {id:194, q:"When designing DB, start with requirement analysis, then conceptual, logical and physical. True/False?", opts:["True","False","Only conceptual first","Order doesn't matter"], ans:0},
+        {id:195, q:"Generalization is useful when:", opts:["Many entities share common attributes","Entities are unrelated","You need more redundancy","You have no keys"], ans:0},
+        {id:196, q:"If a subtype has no attributes beyond key, it's often:", opts:["Kept","Eliminated","Made weak","Converted to view"], ans:1},
+        {id:197, q:"Overlapping subtypes allow an instance to appear in:", opts:["One subtype only","Multiple subtypes","No subtype","Derived subtype"], ans:1},
+        {id:198, q:"When converting ER to relations, weak entities require:", opts:["Including owner's PK as FK","Nothing special","Dropping PK","Creating view"], ans:0},
+        {id:199, q:"Normalization trade-off: more normalized = less redundancy but:", opts:["More joins in queries","More storage","Less consistency","Slower schema changes"], ans:0},
+        {id:200, q:"Final advice: For most OLTP systems, a normalized design to 3NF is:", opts:["Recommended","Not recommended","Only for NoSQL","Only for graphs"], ans:0}
+      ]
+    };
+
+    // === APP LOGIC ===
+    const qListEl = document.getElementById('qList');
+    const roundSelect = document.getElementById('roundSelect');
+    const loadBtn = document.getElementById('loadBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const scoreBox = document.getElementById('scoreBox');
+
+    // Local storage key per round
+    function storageKeyFor(round){ return 'mcq_round_' + round; }
+
+    // Render the chosen round
+    function renderRound(roundName){
+      const questions = ROUNDS[roundName];
+      if(!questions){ qListEl.innerHTML = '<div class="small">No questions found for this round.</div>'; return; }
+
+      // Load saved answers if any
+      let saved = {};
+      try {
+        const raw = localStorage.getItem(storageKeyFor(roundName));
+        if(raw) saved = JSON.parse(raw);
+      } catch(e){ saved = {}; }
+
+      qListEl.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const selected = (saved[q.id] !== undefined) ? saved[q.id] : null;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'q';
+        wrapper.id = 'q_' + q.id;
+
+        const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = (idx+1) + '. ' + q.q;
+        wrapper.appendChild(title);
+
+        const opts = document.createElement('div');
+        opts.className = 'opts';
+        q.opts.forEach((opt, oi) => {
+          const id = 'q' + q.id + '_opt' + oi;
+          const label = document.createElement('label');
+          label.className = 'opt';
+          label.htmlFor = id;
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'q' + q.id;
+          radio.id = id;
+          radio.value = oi;
+          if(selected !== null && selected !== undefined){
+            if(selected === oi) radio.checked = true;
+          }
+
+          radio.addEventListener('change', () => {
+            // save immediately
+            try {
+              const raw2 = localStorage.getItem(storageKeyFor(roundName));
+              let obj = raw2 ? JSON.parse(raw2) : {};
+              obj[q.id] = oi;
+              localStorage.setItem(storageKeyFor(roundName), JSON.stringify(obj));
+            } catch(e){}
+          });
+
+          const span = document.createElement('span');
+          span.textContent = opt;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          opts.appendChild(label);
+        });
+
+        wrapper.appendChild(opts);
+        qListEl.appendChild(wrapper);
+      });
+
+      // Reset score box
+      scoreBox.textContent = 'Not submitted';
+      scoreBox.style.color = '';
+    }
+
+    // Grade current round
+    function gradeRound(roundName){
+      const questions = ROUNDS[roundName];
+      if(!questions) return;
+      // read saved answers
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(storageKeyFor(roundName))) || {}; } catch(e){ saved = {}; }
+
+      let correct = 0;
+      questions.forEach((q, idx) => {
+        const qEl = document.getElementById('q_' + q.id);
+        // clear highlight
+        qEl.classList.remove('correct','incorrect');
+        // find selected
+        const sel = saved[q.id];
+        if(sel === undefined || sel === null){
+          // unanswered - highlight nothing, but show correct if desired
+          // mark as incorrect visually (optional)
+          qEl.classList.add('incorrect');
+        } else if(Number(sel) === q.ans){
+          correct++;
+          qEl.classList.add('correct');
+        } else {
+          qEl.classList.add('incorrect');
+        }
+
+        // Add feedback area (correct option)
+        let fb = qEl.querySelector('.feedback');
+        if(!fb){
+          fb = document.createElement('div');
+          fb.className = 'feedback';
+          qEl.appendChild(fb);
+        }
+        fb.textContent = 'Correct answer: ' + q.opts[q.ans];
+      });
+
+      scoreBox.textContent = `Score: ${correct} / ${questions.length}`;
+      scoreBox.style.color = correct === questions.length ? 'green' : 'inherit';
+      // scroll to top
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // Reset answers for a round
+    function resetRound(roundName){
+      if(!confirm('Reset saved answers for ' + roundName + '?')) return;
+      localStorage.removeItem(storageKeyFor(roundName));
+      renderRound(roundName);
+      scoreBox.textContent = 'Not submitted';
+    }
+
+    // Event handlers
+    loadBtn.addEventListener('click', ()=> {
+      const round = roundSelect.value;
+      renderRound(round);
+    });
+
+    submitBtn.addEventListener('click', ()=> {
+      const round = roundSelect.value;
+      gradeRound(round);
+    });
+
+    resetBtn.addEventListener('click', ()=> {
+      const round = roundSelect.value;
+      resetRound(round);
+    });
+
+    // initial load
+    renderRound('round1');
+
+    // Optional: allow switching by dropdown immediately
+    roundSelect.addEventListener('change', ()=> {
+      const round = roundSelect.value;
+      renderRound(round);
+    });
+  </script>
+</body>
+</html>
